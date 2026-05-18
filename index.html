@@ -1,0 +1,1060 @@
+
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Elbio Pedidos</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+
+body{
+  margin:0;
+  background:#111;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  font-family:Arial, sans-serif;
+}
+
+.phone{
+  width:390px;
+  height:844px;
+  background:#E9EDF2;
+  overflow:hidden;
+  border-radius:40px;
+  position:relative;
+}
+
+.wave-top{
+  position:absolute;
+  top:-50px;
+  left:-70px;
+  width:520px;
+}
+
+.wave-bottom{
+  position:absolute;
+  bottom:-60px;
+  right:-80px;
+  width:520px;
+  transform:rotate(180deg);
+}
+
+.card{
+  background:white;
+  border-radius:28px;
+  box-shadow:0 10px 30px rgba(0,0,0,.07);
+}
+
+.main-button{
+  background:#2F477A;
+  color:white;
+  border:none;
+  border-radius:22px;
+  height:58px;
+  width:100%;
+  font-weight:bold;
+  font-size:17px;
+  cursor:pointer;
+}
+
+.second-button{
+  background:white;
+  color:#2F477A;
+  border:2px solid #2F477A;
+  border-radius:22px;
+  height:58px;
+  width:100%;
+  font-weight:bold;
+  font-size:17px;
+  cursor:pointer;
+}
+
+input{
+  border:none;
+  outline:none;
+  width:100%;
+  font-size:16px;
+  background:none;
+}
+
+.code-box{
+  width:48px;
+  height:58px;
+  border-radius:16px;
+  border:none;
+  background:white;
+  text-align:center;
+  font-size:22px;
+  font-weight:bold;
+  box-shadow:0 8px 20px rgba(0,0,0,.06);
+}
+
+.product{
+  background:white;
+  border-radius:24px;
+  padding:18px;
+  margin-bottom:16px;
+  box-shadow:0 8px 20px rgba(0,0,0,.06);
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+function App(){
+
+const [screen,setScreen] = React.useState("welcome");
+
+const [selectedCategory,setSelectedCategory] = React.useState(null);
+
+const [cart,setCart] = React.useState([]);
+
+const categories = {
+
+  Almuerzo:[
+    "Hamburguesa",
+    "Empanadas",
+    "Nuggets",
+    "Papas fritas",
+    "Tartas",
+    "Ensaladas",
+    "Croquetas",
+    "Sanguches"
+  ],
+
+  Merienda:[
+    "Galleta vainilla",
+    "Galleta red velvet",
+    "Rol de canela",
+    "Tortas",
+    "Muffins",
+    "Alfajores",
+    "Ojitos",
+    "Brownie"
+  ],
+
+  Bebidas:[
+    "Coca Cola",
+    "Fanta",
+    "Sprite",
+    "Schweppes",
+    "Powerade"
+  ],
+
+  Otros:[
+    "Chicle de menta",
+    "Chicle de frutilla",
+    "Barrita de cereal"
+  ]
+};
+
+const prices = {
+
+  "Hamburguesa":230,
+  "Empanadas":150,
+  "Nuggets":170,
+  "Papas fritas":120,
+  "Tartas":180,
+  "Ensaladas":160,
+  "Croquetas":140,
+  "Sanguches":130,
+
+  "Galleta vainilla":80,
+  "Galleta red velvet":90,
+  "Rol de canela":120,
+  "Tortas":200,
+  "Muffins":150,
+  "Alfajores":100,
+  "Ojitos":70,
+  "Brownie":120,
+
+  "Coca Cola":100,
+  "Fanta":100,
+  "Sprite":100,
+  "Schweppes":100,
+  "Powerade":150,
+
+  "Chicle de menta":50,
+  "Chicle de frutilla":50,
+  "Barrita de cereal":80
+};
+
+const addToCart = (name) => {
+
+const existing = cart.find(i => i.name === name);
+
+if(existing){
+
+  setCart(
+    cart.map(i =>
+      i.name === name
+      ? {...i, quantity:i.quantity + 1}
+      : i
+    )
+  );
+
+}else{
+
+  setCart([
+    ...cart,
+    {
+      name,
+      quantity:1,
+      price:prices[name]
+    }
+  ]);
+
+}
+
+};
+
+const increase = (name) => {
+
+setCart(
+  cart.map(i =>
+    i.name === name
+    ? {...i, quantity:i.quantity + 1}
+    : i
+  )
+);
+
+};
+
+const decrease = (name) => {
+
+const item = cart.find(i => i.name === name);
+
+if(item.quantity === 1){
+
+  setCart(cart.filter(i => i.name !== name));
+
+}else{
+
+  setCart(
+    cart.map(i =>
+      i.name === name
+      ? {...i, quantity:i.quantity - 1}
+      : i
+    )
+  );
+
+}
+
+};
+
+const total = cart.reduce(
+(acc,item)=>acc + item.price * item.quantity,
+0
+);
+
+return(
+
+<div className="phone">
+
+{/* WAVES */}
+
+<svg className="wave-top" viewBox="0 0 500 200">
+<path d="M0 120 Q100 20 220 100 T500 40" stroke="#2F477A" strokeWidth="12" fill="none"/>
+<path d="M0 90 Q100 -10 220 70 T500 10" stroke="#D68A5B" strokeWidth="12" fill="none"/>
+<path d="M0 60 Q100 -40 220 40 T500 -20" stroke="#D9C0AF" strokeWidth="12" fill="none"/>
+<path d="M0 30 Q100 -70 220 10 T500 -50" stroke="#A43C46" strokeWidth="12" fill="none"/>
+</svg>
+
+<svg className="wave-bottom" viewBox="0 0 500 200">
+<path d="M0 120 Q100 20 220 100 T500 40" stroke="#2F477A" strokeWidth="12" fill="none"/>
+<path d="M0 90 Q100 -10 220 70 T500 10" stroke="#D68A5B" strokeWidth="12" fill="none"/>
+<path d="M0 60 Q100 -40 220 40 T500 -20" stroke="#D9C0AF" strokeWidth="12" fill="none"/>
+<path d="M0 30 Q100 -70 220 10 T500 -50" stroke="#A43C46" strokeWidth="12" fill="none"/>
+</svg>
+
+{/* WELCOME */}
+
+{screen === "welcome" && (
+
+<div className="h-full flex flex-col justify-center items-center px-8 relative z-10">
+
+<h1 style={{
+fontSize:"72px",
+fontFamily:"cursive",
+marginBottom:"-20px"
+}}>
+Elbio
+</h1>
+
+<h2 style={{
+fontSize:"60px",
+fontWeight:"900"
+}}>
+PEDIDOS
+</h2>
+
+<img
+src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Escudo_Elbio_Fernandez.png/600px-Escudo_Elbio_Fernandez.png"
+style={{
+width:"190px",
+marginTop:"30px",
+marginBottom:"70px"
+}}
+/>
+
+<button
+className="main-button"
+onClick={()=>setScreen("start")}
+>
+CONTINUAR
+</button>
+
+</div>
+
+)}
+
+{/* START */}
+
+{screen === "start" && (
+
+<div className="h-full flex flex-col justify-center px-8 relative z-10">
+
+<h1 style={{
+fontSize:"44px",
+fontWeight:"900",
+marginBottom:"50px"
+}}>
+Bienvenido
+</h1>
+
+<div className="space-y-5">
+
+<button
+className="main-button"
+onClick={()=>setScreen("login")}
+>
+INICIAR SESIÓN
+</button>
+
+<button
+className="second-button"
+onClick={()=>setScreen("register")}
+>
+REGISTRARSE
+</button>
+
+</div>
+
+</div>
+
+)}
+
+{/* LOGIN */}
+
+{screen === "login" && (
+
+<div className="h-full px-8 pt-40 relative z-10">
+
+<h1 style={{
+fontSize:"40px",
+fontWeight:"900",
+marginBottom:"40px"
+}}>
+Iniciar sesión
+</h1>
+
+<div className="space-y-5">
+
+<div className="card h-16 flex items-center px-5">
+<input placeholder="Nombre de usuario"/>
+</div>
+
+<div className="card h-16 flex items-center px-5">
+<input placeholder="Contraseña" type="password"/>
+</div>
+
+<button
+className="main-button"
+onClick={()=>setScreen("menu")}
+>
+CONTINUAR
+</button>
+
+</div>
+
+</div>
+
+)}
+
+{/* REGISTER */}
+
+{screen === "register" && (
+
+<div className="h-full px-8 pt-28 relative z-10">
+
+<h1 style={{
+fontSize:"40px",
+fontWeight:"900",
+marginBottom:"35px"
+}}>
+Registrarse
+</h1>
+
+<div className="space-y-5">
+
+<div className="card h-16 flex items-center px-5">
+<input placeholder="Nombre de usuario"/>
+</div>
+
+<div className="card h-16 flex items-center px-5">
+<input placeholder="Crear contraseña" type="password"/>
+</div>
+
+<div className="card h-16 flex items-center px-5">
+<input placeholder="Ingresar mail"/>
+</div>
+
+<button
+className="main-button"
+onClick={()=>setScreen("verify")}
+>
+CONTINUAR
+</button>
+
+</div>
+
+</div>
+
+)}
+
+{/* VERIFY */}
+
+{screen === "verify" && (
+
+<div className="h-full flex flex-col justify-center px-8 relative z-10">
+
+<h1 style={{
+fontSize:"38px",
+fontWeight:"900",
+marginBottom:"18px"
+}}>
+Verificación
+</h1>
+
+<p style={{
+color:"#666",
+marginBottom:"35px"
+}}>
+Ingresá el código enviado al mail
+</p>
+
+<div style={{
+display:"flex",
+gap:"10px",
+justifyContent:"center",
+marginBottom:"40px"
+}}>
+
+<input className="code-box" maxLength="1"/>
+<input className="code-box" maxLength="1"/>
+<input className="code-box" maxLength="1"/>
+<input className="code-box" maxLength="1"/>
+<input className="code-box" maxLength="1"/>
+<input className="code-box" maxLength="1"/>
+
+</div>
+
+<button
+className="main-button"
+onClick={()=>setScreen("registered")}
+>
+VERIFICAR
+</button>
+
+</div>
+
+)}
+
+{/* REGISTERED */}
+
+{screen === "registered" && (
+
+<div className="h-full flex flex-col justify-center items-center px-8 relative z-10">
+
+<h1 style={{
+fontSize:"46px",
+fontWeight:"900",
+textAlign:"center",
+marginBottom:"20px"
+}}>
+Registro exitoso
+</h1>
+
+<p style={{
+color:"#666",
+marginBottom:"50px"
+}}>
+Tu cuenta fue creada correctamente
+</p>
+
+<button
+className="main-button"
+onClick={()=>setScreen("menu")}
+>
+CONTINUAR
+</button>
+
+</div>
+
+)}
+
+{/* MENU */}
+
+{screen === "menu" && (
+
+<div className="h-full overflow-y-auto px-6 pt-20 pb-24 relative z-10">
+
+<h1 style={{
+fontSize:"44px",
+fontWeight:"900",
+marginBottom:"30px"
+}}>
+Menú
+</h1>
+
+{Object.keys(categories).map(category => (
+
+<div
+key={category}
+className="card p-6 mb-5"
+style={{
+fontSize:"22px",
+fontWeight:"bold",
+cursor:"pointer"
+}}
+onClick={()=>{
+setSelectedCategory(category);
+setScreen("products");
+}}
+>
+{category}
+</div>
+
+))}
+
+<button
+onClick={()=>setScreen("cart")}
+style={{
+position:"fixed",
+bottom:"35px",
+right:"calc(50% - 155px)",
+width:"70px",
+height:"70px",
+borderRadius:"20px",
+background:"#A43C46",
+color:"white",
+border:"none",
+fontWeight:"bold",
+fontSize:"20px"
+}}
+>
+{cart.length}
+</button>
+
+</div>
+
+)}
+
+{/* PRODUCTS */}
+
+{screen === "products" && (
+
+<div className="h-full overflow-y-auto px-6 pt-16 pb-24 relative z-10">
+
+<button
+onClick={()=>setScreen("menu")}
+style={{
+marginBottom:"20px",
+background:"none",
+border:"none",
+fontWeight:"bold",
+cursor:"pointer"
+}}
+>
+← Volver
+</button>
+
+<h1 style={{
+fontSize:"40px",
+fontWeight:"900",
+marginBottom:"30px"
+}}>
+{selectedCategory}
+</h1>
+
+{categories[selectedCategory].map(item => (
+
+<div
+key={item}
+className="product flex justify-between items-center"
+>
+
+<div>
+
+<h2 style={{
+fontWeight:"800",
+fontSize:"20px"
+}}>
+{item}
+</h2>
+
+<p style={{
+color:"#777",
+marginTop:"5px"
+}}>
+${prices[item]}
+</p>
+
+</div>
+
+<button
+onClick={()=>addToCart(item)}
+style={{
+width:"52px",
+height:"52px",
+borderRadius:"16px",
+background:"#2F477A",
+color:"white",
+border:"none",
+fontSize:"26px"
+}}
+>
++
+</button>
+
+</div>
+
+))}
+
+</div>
+
+)}
+
+{/* CART */}
+
+{screen === "cart" && (
+
+<div className="h-full flex flex-col px-6 pt-16 pb-8 relative z-10">
+
+<button
+onClick={()=>setScreen("menu")}
+style={{
+marginBottom:"20px",
+background:"none",
+border:"none",
+fontWeight:"bold"
+}}
+>
+← Volver
+</button>
+
+<h1 style={{
+fontSize:"40px",
+fontWeight:"900",
+marginBottom:"25px"
+}}>
+Carrito
+</h1>
+
+<div style={{flex:1,overflowY:"auto"}}>
+
+{cart.map(item => (
+
+<div
+key={item.name}
+className="product flex justify-between items-center"
+>
+
+<div>
+
+<h2 style={{
+fontWeight:"800",
+fontSize:"18px"
+}}>
+{item.name}
+</h2>
+
+<p style={{color:"#777"}}>
+${item.price} x {item.quantity}
+</p>
+
+</div>
+
+<div style={{
+display:"flex",
+alignItems:"center",
+gap:"10px"
+}}>
+
+<button
+onClick={()=>decrease(item.name)}
+style={{
+width:"38px",
+height:"38px",
+borderRadius:"12px",
+border:"none"
+}}
+>
+-
+</button>
+
+<span style={{fontWeight:"bold"}}>
+{item.quantity}
+</span>
+
+<button
+onClick={()=>increase(item.name)}
+style={{
+width:"38px",
+height:"38px",
+borderRadius:"12px",
+background:"#2F477A",
+color:"white",
+border:"none"
+}}
+>
++
+</button>
+
+</div>
+
+</div>
+
+))}
+
+</div>
+
+<div className="card p-6 mb-5">
+
+<div style={{
+display:"flex",
+justifyContent:"space-between",
+fontSize:"22px",
+fontWeight:"900"
+}}>
+<span>Total</span>
+<span>${total}</span>
+</div>
+
+</div>
+
+<button
+className="main-button"
+onClick={()=>setScreen("payment")}
+>
+CONFIRMAR PEDIDO
+</button>
+
+</div>
+
+)}
+
+{/* PAYMENT */}
+
+{screen === "payment" && (
+
+<div className="h-full flex flex-col justify-center px-8 relative z-10">
+
+<h1 style={{
+fontSize:"40px",
+fontWeight:"900",
+marginBottom:"40px"
+}}>
+Método de pago
+</h1>
+
+<div className="space-y-5">
+
+<button
+className="main-button"
+onClick={()=>setScreen("transfer")}
+>
+TRANSFERENCIA
+</button>
+
+<button
+className="second-button"
+onClick={()=>setScreen("card")}
+>
+TARJETA
+</button>
+
+</div>
+
+</div>
+
+)}
+
+{/* TRANSFER */}
+
+{screen === "transfer" && (
+
+<div className="h-full overflow-y-auto px-8 pt-20 pb-10 relative z-10">
+
+<h1 style={{
+fontSize:"36px",
+fontWeight:"900",
+marginBottom:"12px"
+}}>
+Transferencia
+</h1>
+
+<p style={{
+color:"#666",
+marginBottom:"30px"
+}}>
+Ingresar los siguientes datos
+</p>
+
+<div className="space-y-5">
+
+<div className="card h-16 flex items-center px-5">
+<input placeholder="Nombre completo"/>
+</div>
+
+<div className="card h-16 flex items-center px-5">
+<input placeholder="Cédula de identidad"/>
+</div>
+
+<div className="card h-16 flex items-center px-5">
+<input placeholder="Número de cuenta"/>
+</div>
+
+<div className="card h-16 flex items-center px-5">
+<input placeholder="Tipo de cuenta"/>
+</div>
+
+<div className="card h-16 flex items-center px-5">
+<input placeholder="Banco"/>
+</div>
+
+<button
+className="main-button"
+onClick={()=>setScreen("receipt")}
+>
+CONTINUAR
+</button>
+
+</div>
+
+</div>
+
+)}
+
+{/* RECEIPT */}
+
+{screen === "receipt" && (
+
+<div className="h-full flex flex-col justify-center px-8 relative z-10">
+
+<h1 style={{
+fontSize:"36px",
+fontWeight:"900",
+marginBottom:"20px"
+}}>
+Subir comprobante
+</h1>
+
+<div className="card p-8 mb-6 text-center">
+
+<input type="file"/>
+
+</div>
+
+<button
+className="main-button"
+onClick={()=>setScreen("success")}
+>
+ACEPTAR
+</button>
+
+</div>
+
+)}
+
+{/* CARD */}
+
+{screen === "card" && (
+
+<div className="h-full overflow-y-auto px-8 pt-20 pb-10 relative z-10">
+
+<h1 style={{
+fontSize:"36px",
+fontWeight:"900",
+marginBottom:"15px"
+}}>
+Tarjeta
+</h1>
+
+<p style={{
+color:"#666",
+marginBottom:"30px"
+}}>
+Ingresar los siguientes datos
+</p>
+
+<div className="space-y-5">
+
+<div className="card h-16 flex items-center px-5">
+<input placeholder="Nombre completo"/>
+</div>
+
+<div className="card h-16 flex items-center px-5">
+<input placeholder="Número de tarjeta"/>
+</div>
+
+<div className="card h-16 flex items-center px-5">
+<input placeholder="Fecha de vencimiento"/>
+</div>
+
+<div className="card h-16 flex items-center px-5">
+<input placeholder="Código de seguridad"/>
+</div>
+
+<button
+className="main-button"
+onClick={()=>setScreen("processing")}
+>
+CONTINUAR
+</button>
+
+</div>
+
+</div>
+
+)}
+
+{/* PROCESSING */}
+
+{screen === "processing" && (
+
+<div className="h-full flex flex-col justify-center items-center px-8 relative z-10">
+
+<h1 style={{
+fontSize:"42px",
+fontWeight:"900",
+textAlign:"center",
+marginBottom:"20px"
+}}>
+Procesando pago
+</h1>
+
+<p style={{
+color:"#666"
+}}>
+Espere un momento...
+</p>
+
+<div style={{
+marginTop:"40px",
+width:"70px",
+height:"70px",
+borderRadius:"50%",
+border:"8px solid #D9D9D9",
+borderTop:"8px solid #2F477A",
+animation:"spin 1s linear infinite"
+}}></div>
+
+<style>
+{`
+@keyframes spin {
+0% { transform: rotate(0deg); }
+100% { transform: rotate(360deg); }
+}
+`}
+</style>
+
+{setTimeout(()=>{
+if(screen==="processing"){
+setScreen("success");
+}
+},2500)}
+
+</div>
+
+)}
+
+{/* SUCCESS */}
+
+{screen === "success" && (
+
+<div className="h-full flex flex-col justify-center items-center px-8 relative z-10">
+
+<h1 style={{
+fontSize:"44px",
+fontWeight:"900",
+textAlign:"center",
+marginBottom:"20px"
+}}>
+Operación exitosa
+</h1>
+
+<p style={{
+color:"#666",
+marginBottom:"15px"
+}}>
+Pedido confirmado
+</p>
+
+<div style={{
+fontSize:"24px",
+fontWeight:"bold",
+color:"#2F477A",
+marginBottom:"10px"
+}}>
+Tiempo de espera: 15 min
+</div>
+
+<div style={{
+fontSize:"18px",
+color:"#A43C46",
+marginBottom:"60px",
+fontWeight:"bold"
+}}>
+Retirar en cantina
+</div>
+
+<button
+className="main-button"
+onClick={()=>{
+setCart([]);
+setScreen("menu");
+}}
+>
+VOLVER AL MENÚ
+</button>
+
+</div>
+
+)}
+
+</div>
+
+);
+
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+
+</script>
+
+</body>
+</html>
